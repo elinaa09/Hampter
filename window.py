@@ -1,18 +1,26 @@
 """The game window."""
+import math
 
 from PySide6.QtCore import Qt, QTimer
-from PySide6.QtGui import QPixmap
+from PySide6.QtGui import QPainter, QPixmap
 from PySide6.QtWidgets import (QGridLayout, QHBoxLayout, QLabel, QProgressBar,
                                QPushButton, QStackedWidget, QVBoxLayout, QWidget)
 
+from config import (ACTION_MS, ACTIONS, ASSETS, PET_NAME, PET_SIZE, STATS,
+                    TICK_MS)
 
-from config import ACTIONS, ASSETS, PET_SIZE, PET_NAME, STATS, TICK_MS
 
 def load(name, size, mode=Qt.KeepAspectRatio):
     picture = QPixmap(str(ASSETS / name))
     if picture.isNull():
         return picture
     return picture.scaled(size, size, mode, Qt.SmoothTransformation)
+
+
+def button(text, action):
+    b = QPushButton(text)
+    b.clicked.connect(lambda: action())
+    return b
 
 
 class Scene(QWidget):
@@ -28,7 +36,7 @@ class Scene(QWidget):
 
     def show_pet(self, name):
         self.pet = load(name, PET_SIZE)
-        self.update()   
+        self.update()
 
     def bob(self):
         self.phase += 0.08
@@ -41,11 +49,6 @@ class Scene(QWidget):
                            (self.height() - bg.height()) // 2, bg)
         y = self.height() - self.pet.height() - 20 + int(5 * math.sin(self.phase))
         painter.drawPixmap((self.width() - self.pet.width()) // 2, y, self.pet)
-
-    def button(text, action):
-        b = QPushButton(text)
-        b.clicked.connect(lambda: action())
-        return b
 
 
 class GameWindow(QWidget):
@@ -68,6 +71,9 @@ class GameWindow(QWidget):
         for index, name in enumerate(("Room", "Wardrobe")):
             tabs.addWidget(button(name, lambda i=index: self.pages.setCurrentIndex(i)))
         layout.addLayout(tabs)
+
+        self.scene = Scene()
+        layout.addWidget(self.scene)
 
         room = QWidget()
         row = QHBoxLayout(room)
@@ -95,8 +101,6 @@ class GameWindow(QWidget):
         timer.timeout.connect(self.tick)
         timer.start(TICK_MS)
         self.refresh()
-
-
 
     def act(self, name):
         self.pet.do(name)
@@ -132,4 +136,4 @@ class GameWindow(QWidget):
 
     def closeEvent(self, event):
         self.pet.save()
-        super().closeEvent(event)    
+        super().closeEvent(event)

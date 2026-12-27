@@ -1,4 +1,4 @@
-"""Pet state and rules. No UI code here."""
+#Pet state and rules. No UI code here
 import json
 from dataclasses import asdict, dataclass
 
@@ -10,31 +10,30 @@ class Pet:
     happiness: float = 80
     energy: float = 80
     cleanliness: float = 80
+    toilet: float = 80
     asleep: bool = False
+    outfitt: str = "normal.jpg"
 
-    def _apply(self, changes: dict) -> None:
+
+    def _apply(self, changes):
         for stat, amount in changes.items():
-            value = getattr(self, stat) + amount
-            setattr(self, stat, max(0, min(100, value)))
+            setattr(self, stat, max(0, min(100, getattr(self, stat) + amount)))
 
-    def tick(self) -> None:
+    def tick(self):
         self._apply(ASLEEP if self.asleep else AWAKE)
-        if self.asleep and self.energy >= 100:
+        if self.energy >= 100:
             self.asleep = False
 
-    def do(self, action: str) -> None:
-        if not self.asleep:
-            self._apply(ACTIONS[action])
+    def do(self, action):
+            self._apply(ACTIONS[action][0])
 
-    def toggle_sleep(self) -> None:
-        self.asleep = not self.asleep
 
     @property
-    def mood(self) -> str:
+    def mood(self):
          if self.asleep:
-            return "sleeping"
+            return "sleeping.jpg"
          needs = {
-             "hungry": self.fullness,
+            "hungry": self.fullness,
             "sad": self.happiness,
             "tired": self.energy,
             "dirty": self.cleanliness,
@@ -46,7 +45,7 @@ class Pet:
         SAVE_FILE.write_text(json.dumps(asdict(self), indent=2))
 
     @classmethod
-    def load(cls) -> "Pet":
+    def load(cls):
         try:
             return cls(**json.loads(SAVE_FILE.read_text()))
         except (OSError, ValueError, TypeError):
