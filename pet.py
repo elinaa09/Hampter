@@ -1,19 +1,18 @@
-#Pet state and rules. No UI code here
+"""Pet state and rules. No UI code here."""
 import json
 from dataclasses import asdict, dataclass
 
 from config import ACTIONS, ASLEEP, AWAKE, SAVE_FILE
+
 
 @dataclass
 class Pet:
     fullness: float = 80
     happiness: float = 80
     energy: float = 80
-    cleanliness: float = 80
     toilet: float = 80
     asleep: bool = False
-    outfitt: str = "normal.jpg"
-
+    outfit: str = "normal.jpg"
 
     def _apply(self, changes):
         for stat, amount in changes.items():
@@ -25,24 +24,17 @@ class Pet:
             self.asleep = False
 
     def do(self, action):
-            self._apply(ACTIONS[action][0])
-
+        self._apply(ACTIONS[action][0])
 
     @property
-    def mood(self):
-         if self.asleep:
+    def picture(self):
+        if self.asleep:
             return "sleeping.jpg"
-         needs = {
-            "hungry": self.fullness,
-            "sad": self.happiness,
-            "tired": self.energy,
-            "dirty": self.cleanliness,
-         }
-         mood, value = min(needs.items(), key=lambda item: item[1])
-         return mood if value < 35 else "happy"
+        lowest = min(self.fullness, self.happiness, self.energy, self.toilet)
+        return "sad.jpg" if lowest < 35 else self.outfit
 
-    def save(self) -> None:
-        SAVE_FILE.write_text(json.dumps(asdict(self), indent=2))
+    def save(self):
+        SAVE_FILE.write_text(json.dumps(asdict(self)))
 
     @classmethod
     def load(cls):
