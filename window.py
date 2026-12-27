@@ -21,9 +21,11 @@ ICONS = {"fullness": "🍩", "happiness": "💖", "energy": "⚡", "toilet": "�
          "My Picture": "📝", "Toilet": "🚽", "Bath": "🛁", "Sleep": "🌙" }
 
 # name, wall, floor, items
-ROOMS = [("Kitchen", "#ffb3ba", "#c97b84", ["Donut", "Orange","taki","lolipop","pizza"]),
-         ("Playroom", "#ffdf8e", "#d9a441", ["Draw", "Gift", "Games", "Wall", "Frame", "My Picture"]),
-         ("Bathroom", "#aee2f5", "#6fb3cf", ["Toilet","bath"]),
+ROOMS = [("Kitchen", "#ffb3ba", "#c97b84",
+          ["Donut", "Orange", "Burger", "Pizza", "Lolipop", "Melon", "Taki"]),
+         ("Playroom", "#ffdf8e", "#d9a441",
+          ["Draw", "Gift", "Wall", "Frame", "My Picture"]),
+         ("Bathroom", "#aee2f5", "#6fb3cf", ["Bath", "Toilet"]),
          ("Bedroom", "#c9b8f0", "#8f7bc4", ["Sleep"]),
          ("Wardrobe", "#bfe8c6", "#7fbf8c", [])]
 
@@ -56,6 +58,7 @@ def cutout(name):
 class GameWindow(QWidget):
     def __init__(self, pet):
         super().__init__()
+        ART.mkdir(exist_ok=True)   #so drawings can be saved
         self.pet = pet
         self.setWindowTitle(PET_NAME)
         self.setFixedSize(W, H)
@@ -87,7 +90,7 @@ class GameWindow(QWidget):
             self.pet.asleep = not self.pet.asleep
             self.action_timer.stop()
             self.refresh()
-        elif not self.pet.asleep:
+        elif self.pet.asleep:
             return
         elif name == "Wall":
             self.draw_wall()
@@ -185,9 +188,9 @@ class GameWindow(QWidget):
 
     def dirty_picture(self):
         #The pet with stains painted only on top of its body
-       picture = self.picture.copy()
-       count = int(max(0, 70 - self.pet.clean) // 10)
-       if count and not picture.isNull():
+        picture = self.picture.copy()
+        count = int(max(0, 70 - self.pet.clean) // 10)
+        if count and not picture.isNull():
             p = QPainter(picture)
             p.setCompositionMode(QPainter.CompositionMode_SourceAtop)
             p.setPen(Qt.NoPen)
@@ -196,8 +199,8 @@ class GameWindow(QWidget):
                 x, y = int(fx * picture.width()), int(fy * picture.height())
                 p.drawEllipse(x - 14, y - 10, 28, 20)
                 p.drawEllipse(x + 8, y + 4, 14, 12)
-            p.end()
-            return picture
+        p.end()
+        return picture
 
     def paintEvent(self, event):
         p = QPainter(self)
@@ -220,22 +223,21 @@ class GameWindow(QWidget):
         pet = self.dirty_picture()
         bob = 5 * math.sin(self.phase)
         p.drawPixmap((W - self.picture.width()) // 2,
-                     int(H - 100 - self.picture.height() + bob), self.picture)
+                    int(H - 100 - pet.height() + bob), pet)
         if self.pet.asleep:
             p.fillRect(self.rect(), QColor(30, 25, 80, 130))
 
         # stat meters: the circle fills up with the stat
         for i, stat in enumerate(STATS):
             value = getattr(self.pet, stat)
-            circle = QRectF(22 + i * 96, 12, 68, 68)
-            self.box(p, circle, "#ffffff", 34)
+            circle = QRectF(12 + i * 78, 12, 64, 64)
+            self.box(p, circle, "#ffffff", 32)
             p.save()
-            p.setClipRect(QRectF(circle.x(), circle.bottom() - 68 * value / 100, 68, 68))
-            self.box(p, circle, "#ff8b8b" if value < 35 else "#8fe3b0", 34)
+            p.setClipRect(QRectF(circle.x(), circle.bottom() - .64 * value, 64, 64))
+            self.box(p, circle, "#ff8b8b" if value < 35 else "#8fe3b0", 32)
             p.restore()
-            self.text(p, circle, ICONS[stat], 22)
-            self.text(p, QRectF(circle.x(), 82, 68, 20), f"{value:.0f}%", 10)
-
+            self.text(p, circle, ICONS[stat], 20)
+            self.text(p, QRectF(circle.x(), 78, 64, 20), f"{value:.0f}%", 10)
         # room switcher
         self.text(p, QRectF(0, 112, W, 46), name, 22)
         self.arrow(p, 20, 112, "◀", lambda: self.move_room(-1))

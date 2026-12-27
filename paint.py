@@ -41,7 +41,7 @@ class PaintDialog(QDialog):
         if ink is None or ink.isNull():
             ink = QPixmap(base.size())
             ink.fill(Qt.transparent)
-            self.canvas = Canvas(base, ink)
+        self.canvas = Canvas(base, ink)
         layout = QVBoxLayout(self)
         layout.addWidget(self.canvas) 
 

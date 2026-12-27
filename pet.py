@@ -12,9 +12,10 @@ class Pet:
     happiness: float = 80
     energy: float = 80
     toilet: float = 80
+    clean: float = 80
     asleep: bool = False
     outfit: str = "normal.jpg"
-    hung: dict = field(default_factory=dict)  # room -> picture
+    hung: dict = field(default_factory=dict)  # room - picture
 
 
     def _apply(self, changes):

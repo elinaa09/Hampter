@@ -23,15 +23,14 @@ def food(picture):
     return ({"fullness": 20, "toilet": -10, "clean": -5}, picture)
 
 ACTIONS = {
-    "Donut": ({"fullness": 25, "toilet": -10},food ("donoughteat.jpg")),
-    "Orange": ({"fullness": 15, "toilet": -10}, food ("orangeeat.png")),
-    "lolipop":({"fullness": 8, "toilet": -8}, food ("lolipop.png")),
-    "pizza":({"fullness": 20, "toilet": -10}, food ("pizza.jpg")),
+    "Donut": food ("donoughteat.jpg"),
+    "Orange": food ("orangeeat.png"),
+    "lolipop":food ("lolipop.png"),
+    "pizza":food ("pizza.jpg"),
+    "Melon": food ("Melon.jpg"),
+    "taki":food ("taki.png"),
     "Draw": ({"happiness": 20, "energy": -10}, "draw.jpg"),
-    "Melon": ({"fullness": 15, "toilet": -10}, food ("Melon.jpg")),
-    "taki":({"fullness": 15, "toilet": -10}, food ("taki.png")),
     "Gift": ({"happiness": 15}, "gift.jpg"),
     "Toilet": ({"toilet": 100}, "toilet.jpg"),
     "Bath":  ({"clean": 100}, "bath.png"),
-
 }
