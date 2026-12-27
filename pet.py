@@ -1,4 +1,4 @@
-"""Pet state and rules. No UI code here."""
+#Pet state and rules. No UI code here
 import json
 from dataclasses import asdict, dataclass
 
@@ -31,7 +31,7 @@ class Pet:
         if self.asleep:
             return "sleeping.jpg"
         lowest = min(self.fullness, self.happiness, self.energy, self.toilet)
-        return "sad.jpg" if lowest < 35 else self.outfit
+        return "sleepy.jpg" if lowest < 35 else self.outfit
 
     def save(self):
         SAVE_FILE.write_text(json.dumps(asdict(self)))

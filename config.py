@@ -34,10 +34,10 @@ ACTIONS = {
 
 MOOD_IMAGES = {
     "happy": "normal.jpg",
-    "hungry": "sad.jpg",
+    "hungry": "hungry.jpg",
     "sad": "sad.jpg",
-    "sleepy": "sad.jpg",
+    "sleepy": "sleepy.jpg",
     "needing the toilet": "sad.jpg",
-    "sleeping": "sleeping.jpg",
+    "sleeping": "sleep.jpg",
 
 }
