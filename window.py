@@ -22,49 +22,28 @@ ROOMS = [("Kitchen", "#ffb3ba", "#c97b84", ["Donut", "Orange","taki","lolipop","
          ("Bedroom", "#c9b8f0", "#8f7bc4", ["Sleep"]),
          ("Wardrobe", "#bfe8c6", "#7fbf8c", [])]
 
-
 @lru_cache(maxsize=None)
-def cutout(name, gap=5):
-    """Remove the background outside the outline, sealing small gaps."""
+def cutout(name):
+    """Keep everything between the left and right outline, row by row."""
     img = QImage(str(ASSETS / name))
     if img.isNull():
         return QPixmap()
     img = img.scaled(PET, PET, Qt.KeepAspectRatio, Qt.SmoothTransformation)
     img = img.convertToFormat(QImage.Format_ARGB32)
-    w, h = img.width(), img.height()
 
-    lines = {(x, y) for x in range(w) for y in range(h)
-             if img.pixelColor(x, y).alpha()
-             and min(img.pixelColor(x, y).getRgb()[:3]) < 200}
-    steps = range(-gap, gap + 1)
-    wall = {(x + dx, y + dy) for x, y in lines for dx in steps for dy in steps}
-
-    def around(x, y):
-        for nx, ny in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)):
-            if 0 <= nx < w and 0 <= ny < h:
-                yield nx, ny
-
-    # start from the top and sides (the body is open at the bottom)
-    start = [(x, 0) for x in range(w)]
-    start += [(x, y) for x in (0, w - 1) for y in range(h)]
-    outside = {pt for pt in start if pt not in wall}
-    todo = list(outside)
-    while todo:
-        for pt in around(*todo.pop()):
-            if pt not in outside and pt not in wall:
-                outside.add(pt)
-                todo.append(pt)
-
-    # move back up to the outline
-    edge = outside
-    for _ in range(gap):
-        edge = {pt for e in edge for pt in around(*e)
-                if pt not in outside and pt not in lines}
-        outside |= edge
-
-    for x, y in outside:
-        img.setPixel(x, y, 0)
+    left, right = img.width(), -1
+    for y in range(img.height()):
+        xs = [x for x in range(img.width())
+              if img.pixelColor(x, y).alpha()
+              and min(img.pixelColor(x, y).getRgb()[:3]) < 180]
+        if xs:
+            # the body only gets wider going down, so gaps don't matter
+            left, right = min(left, xs[0]), max(right, xs[-1])
+        for x in range(img.width()):
+            if not left <= x <= right:
+                img.setPixel(x, y, 0)
     return QPixmap.fromImage(img)
+
 
 class GameWindow(QWidget):
     def __init__(self, pet):
