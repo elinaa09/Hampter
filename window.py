@@ -199,7 +199,7 @@ class GameWindow(QWidget):
                 x, y = int(fx * picture.width()), int(fy * picture.height())
                 p.drawEllipse(x - 14, y - 10, 28, 20)
                 p.drawEllipse(x + 8, y + 4, 14, 12)
-        p.end()
+            p.end()
         return picture
 
     def paintEvent(self, event):
