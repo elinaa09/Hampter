@@ -21,9 +21,15 @@ ASLEEP = {"fullness": -0.5, "happiness": 0.0, "energy": 3.0, "toilet": -0.2}
 ACTIONS = {
     "Donut": ({"fullness": 25, "toilet": -10}, "donoughteat.jpg"),
     "Orange": ({"fullness": 15, "toilet": -10}, "orangeeat.jpg"),
+    "lolipop":({"fullness": 8, "toilet": -8}, "lolipop.jpg"),
+    "pizza":({"fullness": 20, "toilet": -10}, "pizza.jpg"),
     "Draw": ({"happiness": 20, "energy": -10}, "draw.jpg"),
+    "Melon": ({"fullness": 15, "toilet": -10}, "Melon.jpg"),
+    "taki":({"fullness": 15, "toilet": -10}, "orangeeat.jpg"),
     "Gift": ({"happiness": 15}, "gift.jpg"),
     "Toilet": ({"toilet": 100}, "toilet.jpg"),
+    "Bath":  ({"toilet": 100}, "bath.jpg"),
+
 }
 
 MOOD_IMAGES = {
@@ -33,4 +39,5 @@ MOOD_IMAGES = {
     "sleepy": "sad.jpg",
     "needing the toilet": "sad.jpg",
     "sleeping": "sleeping.jpg",
+
 }
