@@ -1,13 +1,15 @@
 """The game window."""
 import math
+import time
 from functools import lru_cache
 
 from PySide6.QtCore import QPointF, QRectF, Qt, QTimer
-from PySide6.QtGui import (QBrush, QColor, QFont, QImage, QPainter, QPen,
-                           QPixmap, QPolygonF)
-from PySide6.QtWidgets import QWidget
+from PySide6.QtGui import (QBrush, QColor, QFont, QImage, QPainter, QPen, QPixmap, QPolygonF)
+from PySide6.QtWidgets import QInputDialog, QWidget
 
 from config import ACTION_MS, ACTIONS, ASSETS, PET_NAME, STATS, TICK_MS
+from paint import PaintDialog
+
 
 W, H, PET = 400, 660, 300
 INK = "#4a2b3f"
@@ -76,7 +78,7 @@ class GameWindow(QWidget):
     def use(self):
         name = self.items()[self.item]
         if name == "Sleep":
-            self.pet.asleep = not self.pet.asleep
+            self.pet.asleep = not self.paintEngineet.asleep
             self.action_timer.stop()
             self.refresh()
         elif not self.pet.asleep:
