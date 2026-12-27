@@ -24,45 +24,47 @@ ROOMS = [("Kitchen", "#ffb3ba", "#c97b84", ["Donut", "Orange","taki","lolipop","
 
 
 @lru_cache(maxsize=None)
-def cutout(name):
-    """Load a picture and clear the white around the drawing."""
+def cutout(name, gap=5):
+    """Remove the background outside the outline, sealing small gaps."""
     img = QImage(str(ASSETS / name))
     if img.isNull():
         return QPixmap()
     img = img.scaled(PET, PET, Qt.KeepAspectRatio, Qt.SmoothTransformation)
+    img = img.convertToFormat(QImage.Format_ARGB32)
+    w, h = img.width(), img.height()
 
-    points = []  # leftmost and rightmost drawn pixel in each row
-    for y in range(img.height()):
-         xs = [x for x in range(img.width())
-              if min(img.pixelColor(x, y).getRgb()[:3]) < 220]
-         if xs:
-            points += [(xs[0], y), (xs[-1], y)]
-    if len(points) < 3:
-        return QPixmap.fromImage(img)
+    lines = {(x, y) for x in range(w) for y in range(h)
+             if img.pixelColor(x, y).alpha()
+             and min(img.pixelColor(x, y).getRgb()[:3]) < 200}
+    steps = range(-gap, gap + 1)
+    wall = {(x + dx, y + dy) for x, y in lines for dx in steps for dy in steps}
 
-    def half(pts):
-        out = []
-        for x, y in pts:
-            while len(out) > 1:
-                (ax, ay), (bx, by) = out[-2], out[-1]
-                if (bx - ax) * (y - ay) - (by - ay) * (x - ax) > 0:
-                    break
-                out.pop()
-            out.append((x, y))
-        return out[:-1]
+    def around(x, y):
+        for nx, ny in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)):
+            if 0 <= nx < w and 0 <= ny < h:
+                yield nx, ny
 
-    points.sort()
-    hull = half(points) + half(points[::-1])
+    # start from the top and sides (the body is open at the bottom)
+    start = [(x, 0) for x in range(w)]
+    start += [(x, y) for x in (0, w - 1) for y in range(h)]
+    outside = {pt for pt in start if pt not in wall}
+    todo = list(outside)
+    while todo:
+        for pt in around(*todo.pop()):
+            if pt not in outside and pt not in wall:
+                outside.add(pt)
+                todo.append(pt)
 
-    result = QImage(img.size(), QImage.Format_ARGB32_Premultiplied)
-    result.fill(Qt.transparent)
-    p = QPainter(result)
-    p.setRenderHint(QPainter.Antialiasing)
-    p.setPen(Qt.NoPen)
-    p.setBrush(QBrush(img))
-    p.drawPolygon(QPolygonF([QPointF(x, y) for x, y in hull]))
-    p.end()
-    return QPixmap.fromImage(result)
+    # move back up to the outline
+    edge = outside
+    for _ in range(gap):
+        edge = {pt for e in edge for pt in around(*e)
+                if pt not in outside and pt not in lines}
+        outside |= edge
+
+    for x, y in outside:
+        img.setPixel(x, y, 0)
+    return QPixmap.fromImage(img)
 
 class GameWindow(QWidget):
     def __init__(self, pet):
