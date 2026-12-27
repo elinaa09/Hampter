@@ -182,7 +182,21 @@ class GameWindow(QWidget):
         self.text(p, rect, symbol, 18)
         self.spots.append((rect, action))
 
-        
+    def dirty_picture(self):
+        #The pet with stains painted only on top of its body
+       picture = self.picture.copy()
+       count = int(max(0, 70 - self.pet.clean) // 10)
+       if count and not picture.isNull():
+            p = QPainter(picture)
+            p.setCompositionMode(QPainter.CompositionMode_SourceAtop)
+            p.setPen(Qt.NoPen)
+            p.setBrush(QColor(120, 80, 40, 130))
+            for fx, fy in STAINS[:count]:
+                x, y = int(fx * picture.width()), int(fy * picture.height())
+                p.drawEllipse(x - 14, y - 10, 28, 20)
+                p.drawEllipse(x + 8, y + 4, 14, 12)
+            p.end()
+            return picture
 
     def paintEvent(self, event):
         p = QPainter(self)
@@ -191,8 +205,18 @@ class GameWindow(QWidget):
         name, wall, floor, _ = ROOMS[self.room]
         p.fillRect(self.rect(), QColor(wall))
         p.fillRect(0, H - 130, W, 130, QColor(floor))
+        if name == "Playroom":
+            p.drawPixmap(0, 0, QPixmap(str(ART / "wall.png")))
+        if name in self.pet.hung:
+            art = QPixmap(str(ART / self.pet.hung[name]))
+            if not art.isNull():
+                art = art.scaled(100, 120, Qt.KeepAspectRatio,
+                                 Qt.SmoothTransformation)
+                p.drawPixmap(14, 170, art)
+
 
         # pet
+        pet = self.dirty_picture()
         bob = 5 * math.sin(self.phase)
         p.drawPixmap((W - self.picture.width()) // 2,
                      int(H - 100 - self.picture.height() + bob), self.picture)
