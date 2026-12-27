@@ -14,15 +14,20 @@ from paint import PaintDialog
 W, H, PET = 400, 660, 300
 INK = "#4a2b3f"
 ICONS = {"fullness": "🍩", "happiness": "💖", "energy": "⚡", "toilet": "🚽",
-         "Donut": "🍩", "Orange": "🍊","lolipop":"🍭","pizza":"🍕","Melon":"🍈" , "Draw": "🎨", "Gift": "🎁",
-         "Toilet": "🚽","Bath":"🛁", "Sleep": "🌙" }
+         "clean": "🫧", "Donut": "🍩", "Orange": "🍊", "Burger": "🍔",
+         "Pizza": "🍕", "Lolipop": "🍭", "Melon": "🍉", "Taki": "🌶️",
+         "Draw": "🎨", "Gift": "🎁", "Wall": "🖌️", "Frame": "🖼️",
+         "My Picture": "📝", "Toilet": "🚽", "Bath": "🛁", "Sleep": "🌙" }
 
 # name, wall, floor, items
 ROOMS = [("Kitchen", "#ffb3ba", "#c97b84", ["Donut", "Orange","taki","lolipop","pizza"]),
-         ("Playroom", "#ffdf8e", "#d9a441", ["Draw", "Gift", "Games"]),
+         ("Playroom", "#ffdf8e", "#d9a441", ["Draw", "Gift", "Games", "Wall", "Frame", "My Picture"]),
          ("Bathroom", "#aee2f5", "#6fb3cf", ["Toilet","bath"]),
          ("Bedroom", "#c9b8f0", "#8f7bc4", ["Sleep"]),
          ("Wardrobe", "#bfe8c6", "#7fbf8c", [])]
+
+STAINS = [(.45, .55), (.62, .75), (.35, .8), (.55, .3), (.68, .5), (.4, .4)]
+
 
 @lru_cache(maxsize=None)
 def cutout(name):
@@ -78,17 +83,69 @@ class GameWindow(QWidget):
     def use(self):
         name = self.items()[self.item]
         if name == "Sleep":
-            self.pet.asleep = not self.paintEngineet.asleep
+            self.pet.asleep = not self.pet.asleep
             self.action_timer.stop()
             self.refresh()
         elif not self.pet.asleep:
-            if name in ACTIONS:
-                self.pet.do(name)
-                name = ACTIONS[name][1]
-            else:
-                self.pet.outfit = name
+            return
+        elif name == "Wall":
+            self.draw_wall()
+
+        elif name == "Frame":
+            self.draw_frame()
+
+        elif name == "My Picture":
+            self.draw_own()
+
+        elif name in ACTIONS:
+            self.pet.do(name)
+            self.show_for_a_moment(ACTIONS[name][1])
+        else:
+            self.pet.outfit = name
             self.action_timer.start(ACTION_MS)
             self.picture = cutout(name)
+
+    def show_for_a_moment(self, file):
+        self.action_timer.start(ACTION_MS)
+        self.picture = cutout(file)
+
+    def draw_wall(self):
+        base = QPixmap(W, H - 130)
+        base.fill(QColor(ROOMS[self.room][1]))
+        dialog = PaintDialog(self, base, QPixmap(str(ART / "wall.png")))
+        if dialog.exec():
+            dialog.canvas.ink.save(str(ART / "wall.png"))
+            self.pet.do("Draw")
+
+    def load_paper(self, name):
+        return QPixmap(str(ASSETS / name)).scaled(
+            400, 500, Qt.KeepAspectRatio, Qt.SmoothTransformation)
+
+    def draw_frame(self):
+        frame, ok = QInputDialog.getItem(
+            self, "Frame", "Which frame?", ["frame.jpg", "frame2.jpg"], 0, False)
+        if not ok:
+             return
+        dialog = PaintDialog(self, self.load_paper(frame))
+        if not dialog.exec():
+            return
+
+        file = f"frame_{int(time.time())}.png"
+        dialog.result_picture().save(str(ART / file))
+        self.pet.do("Draw")
+        rooms = [r[0] for r in ROOMS]
+        room, ok = QInputDialog.getItem(
+            self, "Hang it", "Which room?", rooms, 0, False)
+        if ok:
+            self.pet.hung[room] = file
+
+    def draw_own(self):
+        saved = QPixmap(str(ART / "my_picture.png"))
+        base = self.load_paper("empty.jpg") if saved.isNull() else saved
+        dialog = PaintDialog(self, base)
+        if dialog.exec():
+            dialog.result_picture().save(str(ART / "my_picture.png"))
+            self.pet.do("Draw")
 
     def tick(self):
         self.pet.tick()
@@ -124,6 +181,8 @@ class GameWindow(QWidget):
         self.box(p, rect)
         self.text(p, rect, symbol, 18)
         self.spots.append((rect, action))
+
+        
 
     def paintEvent(self, event):
         p = QPainter(self)
