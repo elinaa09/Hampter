@@ -2,8 +2,9 @@
 import math
 from functools import lru_cache
 
-from PySide6.QtCore import QRectF, Qt, QTimer
-from PySide6.QtGui import QColor, QFont, QImage, QPainter, QPen, QPixmap
+from PySide6.QtCore import QPointF, QRectF, Qt, QTimer
+from PySide6.QtGui import (QBrush, QColor, QFont, QImage, QPainter, QPen,
+                           QPixmap, QPolygonF)
 from PySide6.QtWidgets import QWidget
 
 from config import ACTION_MS, ACTIONS, ASSETS, PET_NAME, STATS, TICK_MS
@@ -11,12 +12,13 @@ from config import ACTION_MS, ACTIONS, ASSETS, PET_NAME, STATS, TICK_MS
 W, H, PET = 400, 660, 300
 INK = "#4a2b3f"
 ICONS = {"fullness": "🍩", "happiness": "💖", "energy": "⚡", "toilet": "🚽",
-         "Donut": "🍩", "Orange": "🍊", "Draw": "🎨", "Gift": "🎁",
-         "Toilet": "🚽", "Sleep": "🌙"}
+         "Donut": "🍩", "Orange": "🍊","lolipop":"🍭","pizza":"🍕","Melon":"🍈" , "Draw": "🎨", "Gift": "🎁",
+         "Toilet": "🚽","Bath":"🛁", "Sleep": "🌙" }
+
 # name, wall, floor, items
-ROOMS = [("Kitchen", "#ffb3ba", "#c97b84", ["Donut", "Orange"]),
-         ("Playroom", "#ffdf8e", "#d9a441", ["Draw", "Gift"]),
-         ("Bathroom", "#aee2f5", "#6fb3cf", ["Toilet"]),
+ROOMS = [("Kitchen", "#ffb3ba", "#c97b84", ["Donut", "Orange","taki","lolipop","pizza"]),
+         ("Playroom", "#ffdf8e", "#d9a441", ["Draw", "Gift", "Games"]),
+         ("Bathroom", "#aee2f5", "#6fb3cf", ["Toilet","bath"]),
          ("Bedroom", "#c9b8f0", "#8f7bc4", ["Sleep"]),
          ("Wardrobe", "#bfe8c6", "#7fbf8c", [])]
 
@@ -28,19 +30,39 @@ def cutout(name):
     if img.isNull():
         return QPixmap()
     img = img.scaled(PET, PET, Qt.KeepAspectRatio, Qt.SmoothTransformation)
-    img = img.convertToFormat(QImage.Format_ARGB32)
-    w, h = img.width(), img.height()
-    todo = [(x, 0) for x in range(w)]
-    todo += [(x, y) for x in (0, w - 1) for y in range(h)]
-    while todo:
-        x, y = todo.pop()
-        if 0 <= x < w and 0 <= y < h:
-            c = img.pixelColor(x, y)
-            if c.alpha() and min(c.red(), c.green(), c.blue()) > 230:
-                img.setPixel(x, y, 0)
-                todo += [(x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)]
-    return QPixmap.fromImage(img)
 
+    points = []  # leftmost and rightmost drawn pixel in each row
+    for y in range(img.height()):
+         xs = [x for x in range(img.width())
+              if min(img.pixelColor(x, y).getRgb()[:3]) < 220]
+         if xs:
+            points += [(xs[0], y), (xs[-1], y)]
+    if len(points) < 3:
+        return QPixmap.fromImage(img)
+
+    def half(pts):
+        out = []
+        for x, y in pts:
+            while len(out) > 1:
+                (ax, ay), (bx, by) = out[-2], out[-1]
+                if (bx - ax) * (y - ay) - (by - ay) * (x - ax) > 0:
+                    break
+                out.pop()
+            out.append((x, y))
+        return out[:-1]
+
+    points.sort()
+    hull = half(points) + half(points[::-1])
+
+    result = QImage(img.size(), QImage.Format_ARGB32_Premultiplied)
+    result.fill(Qt.transparent)
+    p = QPainter(result)
+    p.setRenderHint(QPainter.Antialiasing)
+    p.setPen(Qt.NoPen)
+    p.setBrush(QBrush(img))
+    p.drawPolygon(QPolygonF([QPointF(x, y) for x, y in hull]))
+    p.end()
+    return QPixmap.fromImage(result)
 
 class GameWindow(QWidget):
     def __init__(self, pet):
