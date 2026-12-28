@@ -34,10 +34,11 @@ STAINS = [(.45, .55), (.62, .75), (.35, .8), (.55, .3), (.68, .5), (.4, .4)]
 
 @lru_cache(maxsize=None)
 def cutout(name):
-    """Keep everything between the left and right outline, row by row."""
+    #Keep everything between the left and right outline, row by row
     img = QImage(str(ASSETS / name))
     if img.isNull():
-        return QPixmap()
+        print("Could not load", name)
+        return cutout("normal.jpg") if name != "normal.jpg" else QPixmap()
     img = img.scaled(PET, PET, Qt.KeepAspectRatio, Qt.SmoothTransformation)
     img = img.convertToFormat(QImage.Format_ARGB32)
 
@@ -52,7 +53,9 @@ def cutout(name):
         for x in range(img.width()):
             if not left <= x <= right:
                 img.setPixel(x, y, 0)
-    return QPixmap.fromImage(img)
+
+     # a very faint drawing would vanish, so show it uncut
+    return QPixmap.fromImage(original if right < 0 else img)
 
 
 class GameWindow(QWidget):
@@ -61,9 +64,14 @@ class GameWindow(QWidget):
         ART.mkdir(exist_ok=True)   #so drawings can be saved
         self.pet = pet
         self.setWindowTitle(PET_NAME)
-        self.setFixedSize(W, H)
+        self.setMinimumSize(420, 600)
+        self.resize(600, 650)
+        
         self.room, self.item, self.phase = 0, 0, 0.0
         self.picture, self.spots = QPixmap(), []
+        self.dx, self.dy = 0, 0            # how far he has been dragged
+        self.pet_rect, self.grab, self.moved = QRectF(), None, False
+        self.click_number = 0
         self.action_timer = QTimer(self, singleShot=True)
         self.action_timer.timeout.connect(self.refresh)
         for ms, job in ((30, self.animate), (TICK_MS, self.tick)):
@@ -112,6 +120,13 @@ class GameWindow(QWidget):
     def show_for_a_moment(self, file):
         self.action_timer.start(ACTION_MS)
         self.picture = cutout(file)
+
+    def poke(self):
+        files = sorted(p.name for p in ASSETS.glob("click*"))
+        if files and not self.pet.asleep:
+            self.show_for_a_moment(files[self.click_number % len(files)])
+            self.click_number += 1
+
 
     def draw_wall(self):
         base = QPixmap(W, H - 130)
@@ -219,11 +234,16 @@ class GameWindow(QWidget):
                 p.drawPixmap(14, 170, art)
 
 
-        # pet
+        # pet, kept inside the room
         pet = self.dirty_picture()
-        bob = 5 * math.sin(self.phase)
-        p.drawPixmap((W - self.picture.width()) // 2,
-                    int(H - 100 - pet.height() + bob), pet)
+        half = pet.width() / 2
+        cx = max(half, min(w - half, w / 2 + self.dx))
+        bottom = max(160 + pet.height(), min(h - 30, h - 100 + self.dy))
+        self.dx, self.dy = cx - w / 2, bottom - (h - 100)
+        bob = 0 if self.grab is not None else 5 * math.sin(self.phase)
+        self.pet_rect = QRectF(cx - half, bottom - pet.height(),
+                               pet.width(), pet.height())
+        p.drawPixmap(int(cx - half), int(bottom - pet.height() + bob), pet)
         if self.pet.asleep:
             p.fillRect(self.rect(), QColor(30, 25, 80, 130))
 
