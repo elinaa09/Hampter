@@ -35,7 +35,7 @@ class Pet:
         if self.asleep:
             return "sleeping.jpg"
         if self.fullness < 35:
-            return "hungry.jpg"
+            return "hungry.png"
         if self.energy < 35:
             return "sleepy.jpg"
         if min(self.happiness, self.toilet) < 35:

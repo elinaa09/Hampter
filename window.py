@@ -10,6 +10,7 @@ from PySide6.QtWidgets import QInputDialog, QWidget
 
 from config import ACTION_MS, ACTIONS, ART, ASSETS, PET_NAME, STATS, TICK_MS
 from paint import PaintDialog
+from ball import Ball
 
 
 PET = 250 
@@ -73,6 +74,7 @@ class GameWindow(QWidget):
         self.dx, self.dy = 0, 0            # how far he has been dragged
         self.pet_rect, self.grab, self.moved = QRectF(), None, False
         self.click_number = 0
+        self.ball = Ball()
         self.action_timer = QTimer(self, singleShot=True)
         self.action_timer.timeout.connect(self.refresh)
         for ms, job in ((30, self.animate), (TICK_MS, self.tick)):
@@ -177,6 +179,7 @@ class GameWindow(QWidget):
 
     def animate(self):
         self.phase += 0.08
+        self.ball.step(self.width(), self.height())  #ball
         self.update()
 
     def mousePressEvent(self, event):
@@ -186,24 +189,31 @@ class GameWindow(QWidget):
                 action()
                 self.update()
                 return
+        if ROOMS[self.room][0] == "Playroom" and self.ball.press(pos):  #ball in room
+            return
         if self.pet_rect.contains(pos):
             self.grab = pos - QPointF(self.dx, self.dy)
             self.moved = False
 
     def mouseMoveEvent(self, event):
-         if self.grab is None:
+        if self.ball.grab is not None:         #ball
+            self.ball.drag(event.position())
             return
 
-         new = event.position() - self.grab
-         if abs(new.x() - self.dx) + abs(new.y() - self.dy) > 3:
+        if self.grab is None:
+            return
+
+        new = event.position() - self.grab
+        if abs(new.x() - self.dx) + abs(new.y() - self.dy) > 3:
            self.moved = True
-         if self.moved:
+        if self.moved:
             self.dx, self.dy = new.x(), new.y()  
 
     def mouseReleaseEvent(self, event):
-         if self.grab is not None and not self.moved:
+        self.ball.grab = None
+        if self.grab is not None and not self.moved:
              self.poke()
-         self.grab = None
+        self.grab = None
  
             
     def box(self, p, rect, color="#ffffff", radius=14):
@@ -266,6 +276,8 @@ class GameWindow(QWidget):
         self.pet_rect = QRectF(cx - half, bottom - pet.height(),
                                pet.width(), pet.height())
         p.drawPixmap(int(cx - half), int(bottom - pet.height() + bob), pet)
+        if name == "Playroom":     #ball 
+            self.ball.draw(p)
         if self.pet.asleep:
             p.fillRect(self.rect(), QColor(30, 25, 80, 130))
 
