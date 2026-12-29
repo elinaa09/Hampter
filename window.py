@@ -180,12 +180,32 @@ class GameWindow(QWidget):
         self.update()
 
     def mousePressEvent(self, event):
+        pos = event.position()
         for rect, action in self.spots:
-            if rect.contains(event.position()):
+               if rect.contains(pos):  
                 action()
                 self.update()
-                break
+                return
+        if self.pet_rect.contains(pos):
+            self.grab = pos - QPointF(self.dx, self.dy)
+            self.moved = False
 
+    def mouseMoveEvent(self, event):
+         if self.grab is None:
+            return
+
+         new = event.position() - self.grab
+         if abs(new.x() - self.dx) + abs(new.y() - self.dy) > 3:
+           self.moved = True
+         if self.moved:
+            self.dx, self.dy = new.x(), new.y()  
+
+    def mouseReleaseEvent(self, event):
+         if self.grab is not None and not self.moved:
+             self.poke()
+         self.grab = None
+ 
+            
     def box(self, p, rect, color="#ffffff", radius=14):
         p.setPen(QPen(QColor(INK), 3))
         p.setBrush(QColor(color))
@@ -222,17 +242,18 @@ class GameWindow(QWidget):
         p = QPainter(self)
         p.setRenderHint(QPainter.Antialiasing)
         self.spots = []
+        w, h = self.width(), self.height()
         name, wall, floor, _ = ROOMS[self.room]
         p.fillRect(self.rect(), QColor(wall))
-        p.fillRect(0, H - 130, W, 130, QColor(floor))
+        p.fillRect(0, h - 130, w, 130, QColor(floor))
         if name == "Playroom":
+
             p.drawPixmap(0, 0, QPixmap(str(ART / "wall.png")))
         if name in self.pet.hung:
             art = QPixmap(str(ART / self.pet.hung[name]))
             if not art.isNull():
-                art = art.scaled(100, 120, Qt.KeepAspectRatio,
-                                 Qt.SmoothTransformation)
-                p.drawPixmap(14, 170, art)
+                p.drawPixmap(14, 170, art.scaled(
+                    100, 120, Qt.KeepAspectRatio, Qt.SmoothTransformation))
 
 
         # pet, kept inside the room
@@ -263,9 +284,9 @@ class GameWindow(QWidget):
 
 
         # room switcher
-        self.text(p, QRectF(0, 112, W, 46), name, 22)
+        self.text(p, QRectF(0, 112, w, 46), name, 22)
         self.arrow(p, 20, 112, "◀", lambda: self.move_room(-1))
-        self.arrow(p, W - 70, 112, "▶", lambda: self.move_room(1))
+        self.arrow(p, w - 70, 112, "▶", lambda: self.move_room(1))
 
 
         # item picker
@@ -273,14 +294,14 @@ class GameWindow(QWidget):
         title = item.rsplit(".", 1)[0].replace("outfit_", "").title()
         if item == "Sleep" and self.pet.asleep:
             title = "Wake"
-        big = QRectF(W / 2 - 45, H - 120, 90, 80)
+        big = QRectF(w / 2 - 45, h - 120, 90, 80)
         self.box(p, big, radius=24)
         self.text(p, big, ICONS.get(item, "👗"), 34)
-        self.text(p, QRectF(0, H - 36, W, 30), title, 14, "#ffffff")
+        self.text(p, QRectF(0, h - 36, w, 30), title, 14, "#ffffff")
         self.spots.append((big, self.use))
         if len(self.items()) > 1:
-            self.arrow(p, 70, H - 103, "◀", lambda: self.move_item(-1))
-            self.arrow(p, W - 120, H - 103, "▶", lambda: self.move_item(1))
+            self.arrow(p, 70, h - 103, "◀", lambda: self.move_item(-1))
+            self.arrow(p, h - 120, h - 103, "▶", lambda: self.move_item(1))
 
     def closeEvent(self, event):
         self.pet.save()
