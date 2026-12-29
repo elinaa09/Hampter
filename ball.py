@@ -38,12 +38,12 @@ class Ball:
         self.y += self.vy
         self.vx *= 0.995
 
-        if not R <= self.x <= width - R:  # walls
+        if not R <= self.x <= width - R:    # walls
             self.x = max(R, min(width - R, self.x))
             self.vx *= -BOUNCE
         if self.y < R:  # ceiling
             self.y, self.vy = R, -self.vy * BOUNCE
-        ground = height - 135 -R
+        ground = height - 130 -R
         if self.y >= ground:
             self.y, self.vy = ground, -self.vy * BOUNCE
             self.vx *= 0.97

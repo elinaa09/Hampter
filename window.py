@@ -196,6 +196,7 @@ class GameWindow(QWidget):
             self.moved = False
 
     def mouseMoveEvent(self, event):
+        self.ball_reward_cd = 0
         if self.ball.grab is not None:         #ball
             self.ball.drag(event.position())
             return
