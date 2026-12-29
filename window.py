@@ -12,7 +12,7 @@ from config import ACTION_MS, ACTIONS, ART, ASSETS, PET_NAME, STATS, TICK_MS
 from paint import PaintDialog
 
 
-W, H, PET = 400, 660, 300
+PET = 250 
 INK = "#4a2b3f"
 ICONS = {"fullness": "🍩", "happiness": "💖", "energy": "⚡", "toilet": "🚽",
          "clean": "🫧", "Donut": "🍩", "Orange": "🍊", "Burger": "🍔",
@@ -41,6 +41,7 @@ def cutout(name):
         return cutout("normal.jpg") if name != "normal.jpg" else QPixmap()
     img = img.scaled(PET, PET, Qt.KeepAspectRatio, Qt.SmoothTransformation)
     img = img.convertToFormat(QImage.Format_ARGB32)
+    original = img.copy()
 
     left, right = img.width(), -1
     for y in range(img.height()):
@@ -129,7 +130,7 @@ class GameWindow(QWidget):
 
 
     def draw_wall(self):
-        base = QPixmap(W, H - 130)
+        base = QPixmap(self.width(), self.height() - 130)
         base.fill(QColor(ROOMS[self.room][1]))
         dialog = PaintDialog(self, base, QPixmap(str(ART / "wall.png")))
         if dialog.exec():
@@ -247,7 +248,8 @@ class GameWindow(QWidget):
         if self.pet.asleep:
             p.fillRect(self.rect(), QColor(30, 25, 80, 130))
 
-        # stat meters: the circle fills up with the stat
+
+        # stat meters, the circle fills up with the stat
         for i, stat in enumerate(STATS):
             value = getattr(self.pet, stat)
             circle = QRectF(12 + i * 78, 12, 64, 64)
@@ -258,10 +260,13 @@ class GameWindow(QWidget):
             p.restore()
             self.text(p, circle, ICONS[stat], 20)
             self.text(p, QRectF(circle.x(), 78, 64, 20), f"{value:.0f}%", 10)
+
+
         # room switcher
         self.text(p, QRectF(0, 112, W, 46), name, 22)
         self.arrow(p, 20, 112, "◀", lambda: self.move_room(-1))
         self.arrow(p, W - 70, 112, "▶", lambda: self.move_room(1))
+
 
         # item picker
         item = self.items()[self.item]
