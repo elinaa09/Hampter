@@ -8,7 +8,7 @@ ART = ROOT / "art"  #  drawings are saved here
 SAVE_FILE = ROOT / "save.json"
 
 PET_NAME = "Hampter"
-TICK_MS = 2000
+TICK_MS = 200000
 PET_SIZE = 220
 ACTION_MS = 3000  # how long an action picture stays
 
@@ -20,15 +20,16 @@ AWAKE = {"fullness": -1.0, "happiness": -0.8, "energy": -0.6, "toilet": -0.7,"cl
 ASLEEP = {"fullness": -0.5, "happiness": 0.0, "energy": 3.0, "toilet": -0.2,  "toilet": -0.2}
 
 def food(picture):
-    return ({"fullness": 20, "toilet": -10, "clean": -5}, picture)
+    return ({"fullness": 30, "toilet": -10, "clean": -2}, picture)
 
 ACTIONS = {
-    "Donut": food ("donoughteat.jpg"),
+    "Donut":  food ("donoughteat.jpg"),
     "Orange": food ("orangeeat.png"),
     "lolipop":food ("lolipop.png"),
-    "pizza":food ("pizza.jpg"),
+    "pizza": food ("pizza.jpg"),
     "Melon": food ("Melon.jpg"),
-    "taki":food ("taki.png"),
+    "taki": food ("taki.png"),
+    "burger": food ("burger.jpg"),
     "Draw": ({"happiness": 20, "energy": -10}, "draw.jpg"),
     "Gift": ({"happiness": 15}, "gift.jpg"),
     "Toilet": ({"toilet": 100}, "toilet.jpg"),

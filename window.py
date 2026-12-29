@@ -74,7 +74,7 @@ class GameWindow(QWidget):
         self.dx, self.dy = 0, 0            # how far he has been dragged
         self.pet_rect, self.grab, self.moved = QRectF(), None, False
         self.click_number = 0
-        self.ball = Ball()
+        self.ball = Ball()                #ball
         self.action_timer = QTimer(self, singleShot=True)
         self.action_timer.timeout.connect(self.refresh)
         for ms, job in ((30, self.animate), (TICK_MS, self.tick)):
@@ -179,7 +179,7 @@ class GameWindow(QWidget):
 
     def animate(self):
         self.phase += 0.08
-        self.ball.step(self.width(), self.height())  #ball
+        self.ball.step(self.width(), self.height())    #ball
         self.update()
 
     def mousePressEvent(self, event):
@@ -267,11 +267,13 @@ class GameWindow(QWidget):
 
 
         # pet, kept inside the room
+
+        floor_y = h - 130
         pet = self.dirty_picture()
         half = pet.width() / 2
         cx = max(half, min(w - half, w / 2 + self.dx))
-        bottom = max(160 + pet.height(), min(h - 30, h - 100 + self.dy))
-        self.dx, self.dy = cx - w / 2, bottom - (h - 100)
+        bottom = max(165 + pet.height(), min(floor_y, floor_y + 10 + self.dy))  #ligning with floor
+        self.dx, self.dy = cx - w / 2, bottom - (floor_y + 10)
         bob = 0 if self.grab is not None else 5 * math.sin(self.phase)
         self.pet_rect = QRectF(cx - half, bottom - pet.height(),
                                pet.width(), pet.height())
@@ -313,7 +315,7 @@ class GameWindow(QWidget):
         self.spots.append((big, self.use))
         if len(self.items()) > 1:
             self.arrow(p, 70, h - 103, "◀", lambda: self.move_item(-1))
-            self.arrow(p, h - 120, h - 103, "▶", lambda: self.move_item(1))
+            self.arrow(p, w - 120, h - 103, "▶", lambda: self.move_item(1))
 
     def closeEvent(self, event):
         self.pet.save()
