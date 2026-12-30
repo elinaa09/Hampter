@@ -81,6 +81,6 @@ If Windows shows a warning, click "More info → Run anyway".
 
 # Credits
 Used some random images from pintrest *please forgive me*
-I used claude for some dubugging when i couldnt draw on the frame
+I used claude for some dubugging when i couldnt draw on the frame and cutting out bg
 
 
