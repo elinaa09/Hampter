@@ -134,11 +134,15 @@ class GameWindow(QWidget):
     def draw_wall(self):
         base = QPixmap(self.width(), self.height() - 130)
         base.fill(QColor(ROOMS[self.room][1]))
-        dialog = PaintDialog(self, base, QPixmap(str(ART / "wall.png")))
+        ink = QPixmap(base.size())
+        ink.fill(Qt.transparent)
+        p = QPainter(ink)
+        p.drawPixmap(0, 0, QPixmap(str(ART / "wall.png")))
+        p.end()
+        dialog = PaintDialog(self, base, ink)
         if dialog.exec():
             dialog.canvas.ink.save(str(ART / "wall.png"))
             self.pet.do("Draw")
-
     def load_paper(self, name):
         return QPixmap(str(ASSETS / name)).scaled(
             400, 500, Qt.KeepAspectRatio, Qt.SmoothTransformation)
@@ -211,11 +215,12 @@ class GameWindow(QWidget):
             self.dx, self.dy = new.x(), new.y()  
 
     def mouseReleaseEvent(self, event):
+        if self.ball.grab is not None and not self.pet.asleep:
+            self.pet.play_ball()
         self.ball.grab = None
         if self.grab is not None and not self.moved:
-             self.poke()
+            self.poke()
         self.grab = None
- 
             
     def box(self, p, rect, color="#ffffff", radius=14):
         p.setPen(QPen(QColor(INK), 3))
@@ -315,9 +320,8 @@ class GameWindow(QWidget):
         self.text(p, QRectF(0, h - 36, w, 30), title, 14, "#ffffff")
         self.spots.append((big, self.use))
         if len(self.items()) > 1:
-            self.arrow(p, 70, h - 103, "◀", lambda: self.move_item(-1))
-            self.arrow(p, w - 120, h - 103, "▶", lambda: self.move_item(1))
-
+            self.arrow(p, w / 2 - 115, h - 103, "◀", lambda: self.move_item(-1))
+            self.arrow(p, w / 2 + 65, h - 103, "▶", lambda: self.move_item(1))
     def closeEvent(self, event):
         self.pet.save()
         super().closeEvent(event)
