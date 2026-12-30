@@ -30,6 +30,9 @@ class Pet:
     def do(self, action):
         self._apply(ACTIONS[action][0])
 
+    def play_ball(self):
+        self._apply({"happiness": 3, "energy": 2})
+
     @property
     def picture(self):
         if self.asleep:

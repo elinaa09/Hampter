@@ -11,6 +11,7 @@ from PySide6.QtWidgets import QInputDialog, QWidget
 from config import ACTION_MS, ACTIONS, ART, ASSETS, PET_NAME, STATS, TICK_MS
 from paint import PaintDialog
 from ball import Ball
+from sound import Sound
 
 
 PET = 250 
@@ -28,7 +29,7 @@ ROOMS = [("Kitchen", "#ffb3ba", "#c97b84",
           ["Draw", "Gift", "Wall", "Frame", "My Picture"]),
          ("Bathroom", "#aee2f5", "#6fb3cf", ["Bath", "Toilet"]),
          ("Bedroom", "#c9b8f0", "#8f7bc4", ["Sleep"]),
-         ("Wardrobe", "#bfe8c6", "#7fbf8c", [])]
+         ("Wardrobe", "#bfe8c6", "#7fbf8c", ["warm", "wizard","minnion"])]
 
 STAINS = [(.45, .55), (.62, .75), (.35, .8), (.55, .3), (.68, .5), (.4, .4)]
 
@@ -75,6 +76,7 @@ class GameWindow(QWidget):
         self.pet_rect, self.grab, self.moved = QRectF(), None, False
         self.click_number = 0
         self.ball = Ball()                #ball
+        self.click_sound = Sound("whenclicked.mp3")
         self.action_timer = QTimer(self, singleShot=True)
         self.action_timer.timeout.connect(self.refresh)
         for ms, job in ((30, self.animate), (TICK_MS, self.tick)):
@@ -85,7 +87,9 @@ class GameWindow(QWidget):
 
     def items(self):
         if ROOMS[self.room][0] == "Wardrobe":
-            return ["normal.jpg"] + sorted(p.name for p in ASSETS.glob("outfit_*"))
+            outfits = sorted(p.name for p in ASSETS.iterdir()
+                             if p.stem.lower() in ("warm", "wizard", "minnion"))
+            return ["normal.jpg"] + outfits
         return ROOMS[self.room][3]
 
     def move_room(self, step):
@@ -190,12 +194,14 @@ class GameWindow(QWidget):
         pos = event.position()
         for rect, action in self.spots:
                if rect.contains(pos):  
+                self.click_sound.play()   #sound
                 action()
                 self.update()
                 return
         if ROOMS[self.room][0] == "Playroom" and self.ball.press(pos):  #ball in room
             return
         if self.pet_rect.contains(pos):
+            self.click_sound.play()   #sound
             self.grab = pos - QPointF(self.dx, self.dy)
             self.moved = False
 
@@ -216,7 +222,7 @@ class GameWindow(QWidget):
 
     def mouseReleaseEvent(self, event):
         if self.ball.grab is not None and not self.pet.asleep:
-            self.pet.play_ball()
+            self.pet._apply({"happiness": 3, "energy": 2})     #ball here insted of pet.py
         self.ball.grab = None
         if self.grab is not None and not self.moved:
             self.poke()
