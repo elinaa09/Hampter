@@ -43,7 +43,6 @@ A cute meme hampter pet game made with Python and PySide6. Feed him, play with h
 <img width="886" height="960" alt="dress" src="https://github.com/user-attachments/assets/01634a7c-042a-4228-b23f-7dd579556485" />
 
 
-
 - Click or drag Hampter to see him react and move him around
 
 - Saves his stats when you close the game
@@ -73,7 +72,7 @@ python -m venv .venv
 
 OR
 
-How to play (Windows)**
+How to play (Windows)
 1. Download "Hampter-game.zip" 
 2. Right-click it and choose "Extract All"
 3. Open the "Hampter" folder and double-click "Hampter".
@@ -82,5 +81,6 @@ If Windows shows a warning, click "More info → Run anyway".
 
 # Credits
 Used some random images from pintrest *please forgive me*
+I used claude for some dubugging when i couldnt draw on the frame
 
 
