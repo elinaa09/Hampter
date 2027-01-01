@@ -93,6 +93,7 @@ class GameWindow(QWidget):
         return ROOMS[self.room][3]
 
     def move_room(self, step):
+        self.click_sound.play()
         self.room = (self.room + step) % len(ROOMS)
         self.item = 0
 
@@ -117,6 +118,8 @@ class GameWindow(QWidget):
             self.draw_own()
 
         elif name in ACTIONS:
+            if name in ROOMS[0][3]:  # kitchen food
+                self.eat_sound.play()
             self.pet.do(name)
             self.show_for_a_moment(ACTIONS[name][1])
         else:
@@ -194,14 +197,12 @@ class GameWindow(QWidget):
         pos = event.position()
         for rect, action in self.spots:
                if rect.contains(pos):  
-                self.click_sound.play()   #sound
                 action()
                 self.update()
                 return
         if ROOMS[self.room][0] == "Playroom" and self.ball.press(pos):  #ball in room
             return
         if self.pet_rect.contains(pos):
-            self.click_sound.play()   #sound
             self.grab = pos - QPointF(self.dx, self.dy)
             self.moved = False
 
