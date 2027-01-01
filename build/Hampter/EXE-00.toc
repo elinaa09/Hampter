@@ -62,7 +62,7 @@
  [],
  False,
  False,
- 1798602045,
+ 1798800838,
  [('runw.exe',
    'C:\\Users\\elina\\Hampter\\.venv\\Lib\\site-packages\\PyInstaller\\bootloader\\Windows-64bit-intel\\runw.exe',
    'EXECUTABLE')],
