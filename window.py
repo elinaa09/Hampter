@@ -83,6 +83,8 @@ class GameWindow(QWidget):
         self.sleep_sound = Sound("sleep.mp3", loop=True)
         self.action_timer = QTimer(self, singleShot=True)
         self.action_timer.timeout.connect(self.refresh)
+        self.action_timer.timeout.connect(                      #stop the loop
+            lambda: [s.stop() for s in self.picture_sounds.values()])
         for ms, job in ((30, self.animate), (TICK_MS, self.tick)):
             timer = QTimer(self)
             timer.timeout.connect(job)

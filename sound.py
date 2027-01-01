@@ -15,16 +15,12 @@ class Sound:
         if loop:
             self.player.setLoops(QMediaPlayer.Loops.Infinite)
 
-
-
     def play(self):
         self.player.stop()  # so fast clicks restart it
         self.player.play()
 
     def stop(self):
         self.player.stop()
-        self.player.play()
-
 
     def playing(self):
         return self.player.playbackState() == QMediaPlayer.PlayingState
