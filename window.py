@@ -77,6 +77,10 @@ class GameWindow(QWidget):
         self.click_number = 0
         self.ball = Ball()                #ball
         self.click_sound = Sound("whenclicked.mp3")
+        self.eat_sound = Sound("eating.mp3")
+        self.picture_sounds = {"bath.png": Sound("bath.mp3"),
+                               "toilet.jpg": Sound("toilet.mp3")}
+        self.sleep_sound = Sound("sleep.mp3", loop=True)
         self.action_timer = QTimer(self, singleShot=True)
         self.action_timer.timeout.connect(self.refresh)
         for ms, job in ((30, self.animate), (TICK_MS, self.tick)):
@@ -128,8 +132,12 @@ class GameWindow(QWidget):
             self.picture = cutout(name)
 
     def show_for_a_moment(self, file):
+        for sound in self.picture_sounds.values():
+            sound.stop()
         self.action_timer.start(ACTION_MS)
         self.picture = cutout(file)
+        if file in self.picture_sounds:
+            self.picture_sounds[file].play()
 
     def poke(self):
         files = sorted(p.name for p in ASSETS.glob("click*"))
@@ -186,7 +194,13 @@ class GameWindow(QWidget):
 
     def refresh(self):
         if not self.action_timer.isActive():
+            for sound in self.picture_sounds.values():
+                sound.stop()
             self.picture = cutout(self.pet.picture)
+        if not self.pet.asleep:
+            self.sleep_sound.stop()
+        elif not self.sleep_sound.playing():
+            self.sleep_sound.play()
 
     def animate(self):
         self.phase += 0.08
